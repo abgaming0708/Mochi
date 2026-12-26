@@ -11,6 +11,7 @@ Credentials → "Mochi/...".
 from __future__ import annotations
 
 import ctypes
+import os
 from ctypes import wintypes
 
 CRED_TYPE_GENERIC = 1
@@ -33,6 +34,8 @@ _adv.CredWriteW.argtypes = [ctypes.POINTER(CREDENTIALW), wintypes.DWORD]
 _adv.CredReadW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.POINTER(ctypes.POINTER(CREDENTIALW))]
 _adv.CredDeleteW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD]
 _adv.CredFree.argtypes = [ctypes.c_void_p]
+_adv.CredEnumerateW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD),
+                                ctypes.POINTER(ctypes.POINTER(ctypes.POINTER(CREDENTIALW)))]
 
 
 def save(target: str, secret: str, user: str = "Mochi") -> None:
@@ -59,3 +62,15 @@ def load(target: str) -> str | None:
 def delete(target: str) -> None:
     if not _adv.CredDeleteW(target, CRED_TYPE_GENERIC, 0) and ctypes.get_last_error() != ERROR_NOT_FOUND:
         raise OSError(ctypes.get_last_error(), "CredDelete failed")
+
+
+def names() -> list[str]:
+    """Everything this Mochi has saved here (a test profile only sees its own "-test" entries)."""
+    count, found = wintypes.DWORD(), ctypes.POINTER(ctypes.POINTER(CREDENTIALW))()
+    if not _adv.CredEnumerateW("Mochi/*", 0, ctypes.byref(count), ctypes.byref(found)):
+        return []
+    try:
+        every = [found[i].contents.TargetName for i in range(count.value)]
+    finally:
+        _adv.CredFree(found)
+    return [n for n in every if n.endswith("-test") == bool(os.environ.get("MOCHI_HOME"))]

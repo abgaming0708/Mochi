@@ -4,6 +4,20 @@ Made by **Abdullah**
 
 ![Home: Mochi under the evening sky](docs/home.jpg)
 
+## Get Mochi
+
+### [⬇ Download Mochi for Windows 11](https://github.com/abgaming0708/Mochi/releases/latest/download/Mochi-Setup.exe)
+
+Open **Mochi-Setup.exe**, tick what you'd like, press **Install**. That's all: no Python, no admin rights.
+
+- Windows may say *"Windows protected your PC"*, because Mochi is new and not signed. Click **More info**, then
+  **Run anyway**. (On a PC with Smart App Control switched on, Windows doesn't offer that button for unsigned apps.)
+- **Talk to Mochi** needs a speech model, 486 MB more, downloaded during the setup. Leave it out if you're in a hurry:
+  run the setup again later to add it.
+- To update, run the newest setup; your settings stay. To remove Mochi: Windows Settings → Apps → Installed apps.
+
+## What it does
+
 Mochi lives in your tray and as a Dynamic Island at the top of your screen. It has six tabs:
 - **Home**: clock, the weather and prayer times where you are, your next class, deadlines and to-dos.
 - **Music**: a spinning vinyl for whatever's playing (Spotify, YouTube...), with synced lyrics.
@@ -31,8 +45,9 @@ server and no cloud service (Google Gemini is optional and off by default). Font
 
 ---
 
-## 1. Setup, run, build, install
+## 1. Build it yourself
 
+Only for people who want to change Mochi; everyone else just [downloads it](#get-mochi).
 You need Windows 11 and Python 3.12. Then, in PowerShell, in this folder:
 
 ```powershell
@@ -56,10 +71,15 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 - Re-run `install.ps1` after every rebuild. `uninstall.ps1` removes Mochi (add `-RemoveData` to also delete
   your data).
 
+**Mochi-Setup.exe** is made by GitHub, not by hand: a version tag (`git tag v1.0.1`, `git push origin v1.0.1`) starts
+`.github/workflows/installer.yml`. It runs the tests, builds Mochi, packs it with Inno Setup (`installer/mochi.iss`),
+tries the result like a new user (`installer/check_setup.ps1`: install, start, talk, update, remove) and only then puts it
+on the Releases page.
+
 ## 2. Tests
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q                       # 395 tests: hardware, network, Ollama and admin parts are faked
+.\.venv\Scripts\python.exe -m pytest -q                       # 409 tests: hardware, network, Ollama and admin parts are faked
 .\.venv\Scripts\python.exe scripts\stress_test.py -n 400      # real windows: 400 rounds of play/skip/island, checks errors + memory
 .\.venv\Scripts\python.exe scripts\soak_test.py --minutes 30  # every module on for 30 min: CPU + memory per phase
 .\.venv\Scripts\python.exe -m bandit -q -r backend -lll       # security linter
@@ -349,7 +369,7 @@ backend/
   quick.py battery.py screenshot.py clipboard.py winclip.py launcher.py downloads.py sysmon.py   (v3 Tools)
   netmon.py lan.py passwords.py hashes.py usb.py                         (v4 Cyber)
   ai.py notes.py                                                         (v5 AI)
-  hotkeys.py power.py startup.py tray.py watchdog.py winutil.py settings.py logger.py safety.py paths.py
+  hotkeys.py power.py startup.py farewell.py tray.py watchdog.py winutil.py settings.py logger.py safety.py paths.py
 frontend/
   index.html island.html popup.html capture.html
   js/  bridge ui icons vinyl music rhythm lyrics home place welcome sky settings focus student tools cyber ai md mascot popup ask calc spring ambient island main
@@ -357,6 +377,7 @@ frontend/
   css/ base vinyl app features home focus tools cyber ai mascot ambient world stage welcome island popup
 assets/  icon, chime, oui.json.gz (IEEE vendors), eff_large_wordlist.txt, LICENSES.txt
 tests/   pytest suite (fake winrt / network / Ollama / hosts / clipboard / hardware)
+installer/ mochi.iss check_setup.ps1 versions.txt release-notes.md world.png
 scripts/ stress_test.py soak_test.py make_icon.py make_chime.py check_install.ps1
 ```
 

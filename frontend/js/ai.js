@@ -88,7 +88,7 @@ const AI = {
     }
     const pull = d.pull;
     const recs = h("details.ai-recs", { open: !(st.models && st.models.length) },
-      h("summary", {}, "Recommended models for your 6 GB GPU"),
+      h("summary", {}, "Good models to start with"),
       d.recommended.map(r => h("div.rec", {}, h("div", {}, h("b", {}, r.name), h("small.muted", {}, ` ${r.size}`), h("div.muted-note", {}, r.why)),
         st.running ? h("button.btn", { icon: "download", disabled: !!(pull && !pull.done),
           onclick: () => mod("pull", { name: r.name }) }, "Get") : null)),

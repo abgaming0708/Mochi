@@ -31,6 +31,8 @@ except OSError:
 HANDLE = wintypes.HANDLE
 kernel32.CreateMutexW.restype = HANDLE
 kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR]
+kernel32.OpenMutexW.restype = HANDLE
+kernel32.OpenMutexW.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.LPCWSTR]
 kernel32.CreateEventW.restype = HANDLE
 kernel32.CreateEventW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.BOOL, wintypes.LPCWSTR]
 kernel32.OpenEventW.restype = HANDLE
@@ -60,6 +62,7 @@ user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
 gdi32.CreateRectRgn.restype = wintypes.HANDLE
 ERROR_ALREADY_EXISTS = 183
 EVENT_MODIFY_STATE = 0x0002
+SYNCHRONIZE = 0x00100000
 WAIT_OBJECT_0 = 0
 MONITOR_DEFAULTTONULL, MONITOR_DEFAULTTOPRIMARY, MONITOR_DEFAULTTONEAREST = 0, 1, 2
 SWP_NOSIZE, SWP_NOZORDER, SWP_NOACTIVATE = 0x1, 0x4, 0x10
@@ -68,6 +71,7 @@ SW_RESTORE = 9
 MUTEX_NAME = "Local\\Mochi.SingleInstance"      # held by the watchdog
 APP_MUTEX_NAME = "Local\\Mochi.App"              # held by the app itself: the watchdog can die, the app lives on
 SHOW_EVENT_NAME = "Local\\Mochi.ShowWindow"
+QUIT_EVENT_NAME = "Local\\Mochi.Quit"             # the installer asks Mochi to close (farewell.py)
 
 
 def own_name(name: str) -> str:
@@ -103,6 +107,14 @@ class SingleInstance:
         if self.handle:
             kernel32.CloseHandle(self.handle)
             self.handle = None
+
+
+def is_held(name: str) -> bool:
+    """Does a running Mochi hold this lock?"""
+    h = kernel32.OpenMutexW(SYNCHRONIZE, False, own_name(name))
+    if h:
+        kernel32.CloseHandle(h)
+    return bool(h)
 
 
 def signal_existing_instance(name: str = SHOW_EVENT_NAME) -> bool:

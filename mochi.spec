@@ -6,6 +6,8 @@
 # The focus-mode admin helper is NOT a separate file: it's Mochi.exe itself,
 # started through UAC with `--hosts-helper ...` (see backend/hosts_helper.py).
 
+import os
+
 from PyInstaller.utils.hooks import collect_submodules
 
 hidden = (
@@ -20,7 +22,9 @@ hidden = (
 a = Analysis(
     ["mochi.py"],
     pathex=["."],
-    datas=[("frontend", "frontend"), ("assets", "assets"), ("speech-model", "speech-model")],
+    datas=[("frontend", "frontend"), ("assets", "assets")]
+          # without it Mochi works too, only Talk to Mochi needs it (Mochi Setup downloads it instead)
+          + ([("speech-model", "speech-model")] if os.path.isdir("speech-model") else []),
     hiddenimports=hidden,
     excludes=["tkinter", "pytest", "tests", "scripts", "bandit", "pip_audit",
               "onnxruntime"],       # faster-whisper's silence detector; voice.py has its own,

@@ -55,9 +55,9 @@ MAX_TOOL_ROUNDS = 5
 HISTORY = 20
 CONFIRM_TIMEOUT = 120
 RECOMMENDED = [
-    {"name": "qwen3:4b", "size": "2.5 GB", "why": "Best all-rounder that fits your 6 GB RTX 4050, good at using Mochi's tools"},
+    {"name": "qwen3:4b", "size": "2.5 GB", "why": "Best all-rounder for a graphics card with 6 GB, good at using Mochi's tools"},
     {"name": "llama3.2:3b", "size": "2.0 GB", "why": "Very fast and light, decent tool use"},
-    {"name": "qwen3:8b", "size": "5.2 GB", "why": "Smarter, just fits in 6 GB VRAM (slower)"},
+    {"name": "qwen3:8b", "size": "5.2 GB", "why": "Smarter, just fits in 6 GB of graphics memory (slower)"},
 ]
 
 

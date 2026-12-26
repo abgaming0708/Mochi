@@ -16,6 +16,7 @@ The speech model needs a few hundred MB of memory, so it's loaded when you first
 from __future__ import annotations
 
 import gc
+import os
 import re
 import threading
 import time
@@ -125,7 +126,7 @@ class Transcriber:
 
     @staticmethod
     def folder():
-        return paths.resource("speech-model")
+        return paths.speech_model()
 
     @property
     def available(self) -> bool:
@@ -142,7 +143,8 @@ class Transcriber:
                 from faster_whisper import WhisperModel
 
                 t = time.monotonic()
-                self._model = WhisperModel(str(self.folder()), device="cpu", compute_type="int8", cpu_threads=6, local_files_only=True)
+                self._model = WhisperModel(str(self.folder()), device="cpu", compute_type="int8", cpu_threads=min(6, os.cpu_count() or 4),
+                                           local_files_only=True)
                 log.info("Speech model loaded in %.1f s", time.monotonic() - t)
 
     def text(self, audio: bytes) -> str:
@@ -313,7 +315,7 @@ class VoiceModule(FeatureModule):
     def _session(self, hold: bool, cancel: threading.Event) -> None:
         try:
             if not self.transcriber.available:
-                return self._answer("My speech model is missing. Please reinstall Mochi.", cancel, speak=False)
+                return self._answer("My ears aren't installed yet. Run Mochi Setup again and tick Talk to Mochi.", cancel, speak=False)
             restore = self._duck()
             try:
                 audio = self._listen(hold, cancel)

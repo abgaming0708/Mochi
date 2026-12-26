@@ -36,6 +36,12 @@ def resource(*parts: str) -> Path:
     return resource_root().joinpath(*parts)
 
 
+def speech_model() -> Path:
+    """The speech model: beside Mochi.exe when the installer downloaded it, else inside the app."""
+    beside = Path(sys.executable).parent / "speech-model"
+    return beside if is_frozen() and (beside / "model.bin").is_file() else resource("speech-model")
+
+
 def data_dir() -> Path:
     """%APPDATA%\\Mochi (created on first use)."""
     override = os.environ.get("MOCHI_HOME")

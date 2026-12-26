@@ -5,6 +5,7 @@ mochi.py - entry point.
     python mochi.py --no-watchdog   run the app directly in this process (debugging)
     python mochi.py --check-voice   test the speech parts (no recording); the result is in logs/voice-check.log
     python mochi.py --startup       what Windows runs at login: quiet + delayed network
+    Mochi.exe --quit / --uninstall / --forget-me    what the installer uses (backend/farewell.py)
 Internal flags: --child (the app, started by the watchdog), --quiet (start in island/tray).
 """
 
@@ -20,6 +21,11 @@ def main(argv: list[str]) -> int:
         from backend import hosts_helper
 
         return hosts_helper.main(argv)
+
+    if "--quit" in argv or "--uninstall" in argv or "--forget-me" in argv:
+        from backend import farewell
+
+        return farewell.main(argv)
 
     from backend import winutil
     from backend.logger import get_logger, setup_logging

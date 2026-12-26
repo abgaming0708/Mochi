@@ -41,6 +41,13 @@ def register_aumid() -> None:
         pass
 
 
+def unregister_aumid() -> None:
+    try:
+        winreg.DeleteKey(winreg.HKEY_CURRENT_USER, rf"Software\Classes\AppUserModelId\{AUMID}")
+    except FileNotFoundError:
+        pass
+
+
 def build_toast_xml(title: str, body: str, image: str | None = None) -> str:
     """Toast XML. All text is escaped; images must be local files we created."""
     logo = paths.resource("assets", "mochi.png").as_uri()

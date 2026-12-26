@@ -88,6 +88,7 @@ class MochiApp:
         self.wake: WakeWatcher | None = None
         self.lyrics: LyricsService | None = None
         self.show_listener: winutil.ShowEventListener | None = None
+        self.quit_listener: winutil.ShowEventListener | None = None
 
         self.player = Player(self.settings, media=lambda: self.media,
                              emit=lambda state: self.bridge.emit("player", state),
@@ -264,6 +265,8 @@ class MochiApp:
     def _start_show_listener(self) -> None:
         self.show_listener = winutil.ShowEventListener(self.show_main)
         self.show_listener.start()
+        self.quit_listener = winutil.ShowEventListener(self.quit, winutil.QUIT_EVENT_NAME)
+        self.quit_listener.start()
 
     # ================================================================ media
     def _on_media_state(self, state: dict) -> None:
@@ -645,6 +648,7 @@ class MochiApp:
             ("db", self.db.close),
             ("power", lambda: self.wake and self.wake.stop()),
             ("show-event", lambda: self.show_listener and self.show_listener.stop()),
+            ("quit-event", lambda: self.quit_listener and self.quit_listener.stop()),
         ):
             try:
                 fn()
