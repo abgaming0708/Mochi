@@ -1,0 +1,5 @@
+oui.json.gz - vendor names from the IEEE OUI registry, via the oui-data package (BSD-2-Clause, silverwind).
+eff_large_wordlist.txt - EFF Large Wordlist for passphrases, by the Electronic Frontier Foundation (CC BY 3.0 US).
+chime.wav, mochi.png, mochi.ico - made for Mochi (scripts/make_chime.py, scripts/make_icon.py).
+Nunito font - SIL Open Font License 1.1, see frontend/fonts/OFL-Nunito.txt.
+Lucide icons - ISC License, see frontend/js/LUCIDE-LICENSE.txt.

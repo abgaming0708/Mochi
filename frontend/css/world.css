@@ -1,0 +1,55 @@
+/* world.css - everything floats in one living landscape (drawn by world.js).
+   body.world is set when the graphics chip can draw it. Then the glass panels are drawn there as well,
+   so in CSS they become see-through. Without it, the plain look from base.css and ambient.css stays. */
+
+#world { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; display: none; }
+body.world #world { display: block; }
+body.world .ambient { display: none; }
+body.world :is(.glass, .subtabs, .sidebar) { background: none; border-color: transparent; box-shadow: none; }
+
+/* Text that stands directly on the sky */
+:root { --on-sky: #fff; --on-sky-soft: rgba(255, 255, 255, 0.78); --sky-shadow: 0 1px 14px rgba(8, 6, 32, 0.45); }
+[data-theme="light"] { --on-sky: #2b2145; --on-sky-soft: rgba(43, 33, 69, 0.78); --sky-shadow: 0 1px 14px rgba(255, 255, 255, 0.55); }
+body.world { --muted: #c3bcd6; --panel: rgba(255, 255, 255, 0.075); }
+[data-theme="light"] body.world { --muted: #584d69; --panel: rgba(255, 255, 255, 0.50); }
+.brand, .topbar .icon-btn { color: var(--on-sky); }
+.brand { text-shadow: var(--sky-shadow); }
+
+/* ---------- the head of a page: a big title on the sky, slim icon tabs beside it ---------- */
+.feature-page, #page-settings { display: flex; flex-direction: column; gap: 10px; }
+:root { --head: clamp(84px, 14.5vh, 150px); }
+.page-head { flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; min-height: var(--head); padding: 0 2px 2px 4px; }
+.page-title h1 {
+  margin: 0; font-size: clamp(34px, 5.4vh, 58px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05;
+  color: var(--on-sky); text-shadow: var(--sky-shadow);
+}
+.page-title p { margin: 2px 0 6px; font-size: 14px; font-weight: 700; color: var(--on-sky-soft); text-shadow: var(--sky-shadow); }
+.page-title p:empty { display: none; }
+.subtabs { align-self: flex-end; padding: 5px; }
+.subtabs button { width: 44px; height: 38px; padding: 0; justify-content: center; }
+.subtabs button:not(.on):hover { color: var(--text); }
+.page.entering .page-title { animation: rise 620ms var(--smooth) backwards; }
+
+/* scrolling content fades out at the bottom instead of being cut */
+.subpanel { padding: 2px 6px 20px 0; -webkit-mask: linear-gradient(#000 calc(100% - 22px), transparent); mask: linear-gradient(#000 calc(100% - 22px), transparent); }
+
+@media (prefers-reduced-motion: reduce) { .page.entering .page-title { animation: none; } }
+
+/* ---------- Mochi himself (jelly.js): the box has no size, its corner is where his feet are ---------- */
+#jelly { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 4; pointer-events: none; will-change: transform; }
+#jelly[hidden] { display: none; }
+#jelly canvas { position: absolute; }
+.jelly-hit {
+  position: absolute; left: calc(var(--size) * -0.47); bottom: 0; width: calc(var(--size) * 0.94); height: calc(var(--size) * 0.70);
+  border-radius: 50% 50% 42% 42% / 62% 62% 38% 38%; pointer-events: auto; cursor: grab; touch-action: none;
+}
+#jelly.held, #jelly.held .jelly-hit { cursor: grabbing; }
+#jelly .mascot-bubble { bottom: calc(var(--size) * 0.86); }
+.jelly-puff { position: absolute; left: -0.5em; top: 0; width: 1em; text-align: center; font-weight: 800; line-height: 1; color: #fff; text-shadow: 0 1px 8px rgba(20, 10, 50, 0.45); }
+[data-theme="light"] .jelly-puff { color: #a585e0; text-shadow: none; }
+.jelly-flat { position: absolute; left: calc(var(--size) / -2); bottom: calc(var(--size) * -0.05); width: var(--size); height: calc(var(--size) * 0.933); transform-origin: 50% 95%; }
+.perch { display: block; width: 1px; height: 1px; }
+.ai-hello .perch { margin-top: 92px; }
+
+label.row-inline { flex-wrap: nowrap; font-size: 14px; font-weight: 700; }
+label.row-inline .switch { flex: none; }

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mochi Capture</title>
+  <link rel="stylesheet" href="css/base.css">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #000; cursor: crosshair; }
+    #shot { position: fixed; inset: 0; width: 100vw; height: 100vh; user-select: none; -webkit-user-drag: none; }
+    /* dim everything; the selection "cuts a hole" using a huge box-shadow */
+    #dim { position: fixed; inset: 0; background: rgba(10, 6, 20, 0.38); }
+    #sel {
+      position: fixed; display: none; border: 2px solid var(--accent); border-radius: 6px;
+      box-shadow: 0 0 0 100vmax rgba(10, 6, 20, 0.45);
+    }
+    #size {
+      position: fixed; display: none; padding: 3px 8px; border-radius: 999px; font: 800 12px "Nunito", sans-serif;
+      background: var(--accent); color: #1a1420;
+    }
+    #help {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px;
+      background: rgba(29, 25, 37, 0.92); color: #f4eff9; font: 800 14px "Nunito", sans-serif; pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    body.selecting #dim { display: none; }
+  </style>
+</head>
+<body>
+  <img id="shot" alt="">
+  <div id="dim"></div>
+  <div id="sel"></div>
+  <div id="size"></div>
+  <div id="help">📸 Drag to select · Enter = full screen · Esc = cancel</div>
+  <script src="js/bridge.js"></script>
+  <script>
+    // Coordinates: the frozen screenshot fills the window, so CSS pixels × (image width / window width)
+    // gives exact image pixels on any DPI scale.
+    const img = document.getElementById("shot"), sel = document.getElementById("sel"), size = document.getElementById("size");
+    const params = new URLSearchParams(location.search);
+    img.src = params.get("img") + "?t=" + params.get("t");
+    let start = null, rect = null;
+    const scale = () => img.naturalWidth / window.innerWidth;
+    const finish = args => Mochi.call("module_call", "screenshot", "finish", args).then(r => {
+      if (!r || r.ok === false) { start = null; document.body.classList.remove("selecting"); sel.style.display = "none"; }
+    });
+    addEventListener("keydown", e => {
+      if (e.key === "Escape") Mochi.call("module_call", "screenshot", "cancel", {});
+      if (e.key === "Enter") finish({ full: true });
+    });
+    addEventListener("mousedown", e => { start = { x: e.clientX, y: e.clientY }; document.body.classList.add("selecting"); });
+    addEventListener("mousemove", e => {
+      if (!start) return;
+      const x = Math.min(start.x, e.clientX), y = Math.min(start.y, e.clientY);
+      const w = Math.abs(e.clientX - start.x), h = Math.abs(e.clientY - start.y);
+      rect = { x, y, w, h };
+      Object.assign(sel.style, { display: "block", left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+      const s = scale();
+      Object.assign(size.style, { display: "block", left: x + "px", top: Math.max(0, y - 28) + "px" });
+      size.textContent = `${Math.round(w * s)} × ${Math.round(h * s)}`;
+    });
+    addEventListener("mouseup", () => {
+      if (!start) return;
+      start = null;
+      if (!rect || rect.w < 4 || rect.h < 4) { document.body.classList.remove("selecting"); sel.style.display = "none"; return; }
+      const s = scale();
+      finish({ full: false, x: rect.x * s, y: rect.y * s, w: rect.w * s, h: rect.h * s });
+    });
+    addEventListener("dblclick", () => finish({ full: true }));
+    addEventListener("pywebviewready", () => window.focus());
+  </script>
+</body>
+</html>

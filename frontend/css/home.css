@@ -1,0 +1,71 @@
+/* home.css - the Home page: the day's arc across the sky, the clock inside it, and a shelf of three panels.
+   The sky, the sun and the hills are drawn by world.js. */
+
+#page-home { color: var(--on-sky); }
+
+/* ---------------- The arc (sky.js). It uses window coordinates, so it is fixed to the window. ---------------- */
+#arc { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; overflow: visible; }
+#arc path { fill: none; stroke: var(--on-sky); stroke-linecap: round; }
+#arc .way { stroke-width: 1.5; stroke-dasharray: 0.1 8; opacity: 0.55; }
+#arc .gone { stroke-width: 2; opacity: 0.42; }
+.stop { position: fixed; width: 0; height: 0; }
+.stop i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--on-sky); opacity: 0.8; }
+.stop span {
+  position: absolute; bottom: 13px; left: 0; transform: translateX(-50%); text-align: center; white-space: nowrap;
+  font-size: 11px; font-weight: 700; line-height: 1.2; color: var(--on-sky-soft); text-shadow: var(--sky-shadow);
+}
+.stop b { display: block; font-size: 13px; font-weight: 800; color: var(--on-sky); font-variant-numeric: tabular-nums; }
+.stop.past { opacity: 0.62; }
+.stop.next i { left: -7px; top: -7px; width: 14px; height: 14px; opacity: 1; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 32%, transparent), 0 0 24px var(--accent); }
+.stop.next span { font-size: 12px; color: var(--on-sky); bottom: 17px; }
+.stop.next b { font-size: 15px; }
+
+/* ---------------- The clock ---------------- */
+.dial { position: absolute; left: 0; right: 0; top: calc(26vh - 48px); display: grid; justify-items: center; pointer-events: none; text-shadow: var(--sky-shadow); }
+.greeting { font-size: clamp(15px, 2.6vh, 24px); font-weight: 700; color: var(--on-sky-soft); }
+.clock {
+  display: flex; align-items: baseline; font-size: clamp(88px, 19.5vh, 230px); font-weight: 800; line-height: 0.98;
+  letter-spacing: -0.055em; font-variant-numeric: tabular-nums; text-shadow: 0 6px 40px rgba(10, 8, 40, 0.35);
+}
+[data-theme="light"] .clock { text-shadow: 0 6px 40px rgba(255, 255, 255, 0.7); }
+.clock .sec { font-size: 0.2em; font-weight: 700; letter-spacing: 0; margin-left: 0.5em; opacity: 0.8; }
+.under { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: clamp(13px, 2.3vh, 20px); font-weight: 700; }
+.under > i { width: 4px; height: 4px; border-radius: 50%; background: var(--on-sky-soft); }
+.weather { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+#weather-icon { display: grid; }
+#weather-label { color: var(--on-sky-soft); }
+
+/* ---------------- The shelf: music, today, prayers ---------------- */
+.shelf { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(136px, 21vh, 196px); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; color: var(--text); }
+.shelf .card { min-width: 0; padding: 14px 16px; }
+
+.mini-player { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+.mini-player .module-error { grid-column: 1 / -1; }
+.mini-title { font-weight: 800; font-size: clamp(16px, 2.3vh, 21px); line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mini-artist { font-size: 13px; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-player .icon-btn { width: 46px; height: 46px; background: var(--accent); color: var(--on-accent); }
+
+.home-student { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.home-student[hidden] { display: none; }
+.home-student > * { flex: none; }
+.next-class { font-size: 16px; font-weight: 800; line-height: 1.25; }
+.home-student .item { padding: 5px 0; background: none; border: 0; border-radius: 0; animation: none; }
+.home-student .item + .item { border-top: 1px solid var(--border); }
+.home-student .item[class*="urg-"] { padding-left: 10px; }
+.home-student .title { font-weight: 700; }
+.list.compact { gap: 0; }
+.list.compact .sub { white-space: nowrap; }
+
+.prayer-card { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.next-prayer { display: flex; align-items: baseline; gap: 9px; }
+.next-prayer b { font-size: clamp(20px, 2.9vh, 27px); font-weight: 800; letter-spacing: -0.02em; }
+#countdown { font-size: 14px; font-weight: 700; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.prayer-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 4px; }
+.prayer-item { padding: 3px 9px; border-radius: 11px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.prayer-item b { display: block; font-size: 14px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.prayer-item.next { background: var(--accent); color: var(--on-accent); }
+.prayer-item.next b { color: inherit; }
+.prayer-item.past { opacity: 0.6; }
+
+.page.entering :is(#arc, #stops, .dial) { animation: sky-in 700ms ease backwards; }
+@keyframes sky-in { from { opacity: 0; } }

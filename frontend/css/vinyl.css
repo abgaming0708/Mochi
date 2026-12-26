@@ -1,0 +1,143 @@
+/* vinyl.css - the record, its label, grooves, shine, glow and tonearm.
+   The same .vinyl markup is used at three sizes: Music page, Home mini card, island.
+   Size is controlled by --size on the .vinyl element. */
+
+.vinyl {
+  --size: 320px;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  flex: none;
+}
+
+/* The part that rotates (driven by JS Web Animations, see vinyl.js) */
+.vinyl .spin {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  will-change: transform;
+  /* Grooves: many thin rings + a darker rim */
+  background:
+    radial-gradient(circle, transparent 0 33%, rgba(0, 0, 0, 0.35) 33.5%, transparent 35%),
+    repeating-radial-gradient(circle, var(--groove-a) 0 1.6px, var(--groove-b) 1.6px 3px),
+    #121015;
+  box-shadow:
+    inset 0 0 0 calc(var(--size) * 0.012) #0b0a0e,
+    0 calc(var(--size) * 0.05) calc(var(--size) * 0.12) rgba(0, 0, 0, 0.45);
+}
+
+/* Album art as the centre label */
+.vinyl .label {
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 80%, #fff), var(--accent));
+  box-shadow: 0 0 0 calc(var(--size) * 0.008) rgba(0, 0, 0, 0.5);
+}
+.vinyl .label img,
+.vinyl .label canvas.art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+.vinyl .label img.loaded,
+.vinyl .label canvas.art.loaded { opacity: 1; }
+
+/* Cute face on the empty (idle) label */
+.vinyl .label .face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: opacity 300ms ease;
+}
+.vinyl .label .face::before,
+.vinyl .label .face::after {
+  content: "";
+  position: absolute;
+  top: 38%;
+  width: 9%;
+  height: 9%;
+  border-radius: 50%;
+  background: #2a2133;
+}
+.vinyl .label .face::before { left: 30%; }
+.vinyl .label .face::after { right: 30%; }
+.vinyl.has-art .label .face { opacity: 0; }
+
+/* Spindle hole */
+.vinyl .hole {
+  position: absolute;
+  inset: 48.2%;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* Shine: does NOT rotate, so the light reflection stays put like a real record */
+.vinyl .shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 20deg,
+    transparent 0deg, rgba(255, 255, 255, 0.13) 22deg, transparent 55deg,
+    transparent 180deg, rgba(255, 255, 255, 0.08) 205deg, transparent 240deg);
+  -webkit-mask: radial-gradient(circle, transparent 31%, #000 32%);
+  mask: radial-gradient(circle, transparent 31%, #000 32%);
+}
+
+/* ---------- Tonearm ---------- */
+.tonearm {
+  position: absolute;
+  top: -4%;
+  right: -12%;
+  width: 34%;
+  height: 78%;
+  transform-origin: 72% 9%;           /* the pivot */
+  transform: rotate(-32deg);          /* resting off the record */
+  transition: transform 900ms var(--spring);
+  pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+.playing .tonearm { transform: rotate(0deg); }
+.tonearm .pivot {
+  position: absolute;
+  top: 0;
+  right: 14%;
+  width: 28%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #f6f3fa, #b9b2c4);
+  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.08);
+}
+.tonearm .arm {
+  position: absolute;
+  top: 9%;
+  right: 26%;
+  width: 5%;
+  height: 76%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d9d4e1, #f7f5fa 50%, #bdb6c8);
+  transform-origin: top center;
+  transform: rotate(18deg);
+}
+.tonearm .head {
+  position: absolute;
+  bottom: 4%;
+  left: 14%;
+  width: 22%;
+  height: 16%;
+  border-radius: 6px;
+  background: var(--accent);
+  transform: rotate(18deg);
+  transition: background 900ms ease;
+}
+
+/* ---------- Disc slide when the track changes (classes toggled by vinyl.js) ---------- */
+.disc-slot { position: relative; }

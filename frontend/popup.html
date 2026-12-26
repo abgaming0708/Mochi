@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>Mochi Popup</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/features.css">
+  <link rel="stylesheet" href="css/ai.css">
+  <link rel="stylesheet" href="css/mascot.css">
+  <link rel="stylesheet" href="css/popup.css">
+</head>
+<body data-mode="launcher">
+  <div class="popup">
+    <!-- the same land as in the main window, as a still picture: it costs nothing -->
+    <div class="popup-land" aria-hidden="true">
+      <svg viewBox="0 0 660 150" preserveAspectRatio="none">
+        <path class="far" d="M0 70 C90 20 190 22 300 58 S520 96 660 34 V150 H0Z"/>
+        <path class="near" d="M0 112 C140 74 260 92 390 104 S590 84 660 98 V150 H0Z"/>
+      </svg>
+      <span class="mochi-face"><b><i></i><i></i></b></span>
+    </div>
+    <div class="popup-bar pywebview-drag-region">
+      <span id="popup-mode-icon"></span>
+      <input id="popup-input" spellcheck="false" autocomplete="off" placeholder="Search…">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="popup-results" id="popup-results"></div>
+    <div class="ask-view" id="ask-view"></div>
+    <div class="popup-hint" id="popup-hint"></div>
+  </div>
+  <script src="js/icons.js"></script>
+  <script src="js/bridge.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/md.js"></script>
+  <script src="js/mascot.js"></script>
+  <script src="js/popup.js"></script>
+  <script src="js/ask.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+/* focus.css - Focus tab (timers, pomodoro, focus mode, student, stats) + Home "Today" card. */
+
+.big-clock { font-size: clamp(38px, 4vw, 64px); font-weight: 900; font-variant-numeric: tabular-nums; margin: 2px 0 8px; }
+.laps { display: flex; flex-direction: column; gap: 2px; max-height: 140px; overflow-y: auto; margin-top: 6px; }
+.lap { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--muted); padding: 3px 4px; }
+.lap b { color: var(--text); font-variant-numeric: tabular-nums; }
+.sleep-moon { color: #c9b8ff; animation: moon-bob 3s ease-in-out infinite; }
+@keyframes moon-bob { 50% { transform: translateY(-3px) rotate(-8deg); } }
+
+/* ---- pomodoro: the moon over the lake (drawn by world.js) and the time on the sky ---- */
+.pomo { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 24px; min-height: 100%; align-items: center; color: var(--on-sky); }
+.pomo-moon { width: min(100%, 44vh); aspect-ratio: 1; margin: 0 auto; align-self: start; margin-top: 1.5vh; }
+.pomo-main { display: grid; justify-items: start; gap: 8px; }
+.pomo-time {
+  font-size: clamp(84px, 19vh, 220px); font-weight: 800; line-height: 0.95; letter-spacing: -0.05em; font-variant-numeric: tabular-nums;
+  text-shadow: 0 6px 40px rgba(10, 8, 40, 0.35);
+}
+[data-theme="light"] .pomo-time { text-shadow: 0 6px 40px rgba(255, 255, 255, 0.7); }
+.pomo-phase { font-size: clamp(15px, 2.6vh, 24px); font-weight: 700; color: var(--on-sky-soft); text-shadow: var(--sky-shadow); }
+.pomo-settings { color: var(--text); margin-top: 6px; }
+.pomo-settings .row-inline { margin-bottom: 6px; }
+.pomo-settings .field.num { width: 50px; padding: 6px 8px; }
+.pomo-settings .cfg { font-size: 12px; }
+body:not(.world) .pomo-moon { border-radius: 50%; background: radial-gradient(circle at 60% 40%, #fff6dc, #e9d9b4); }
+.pomo-dots { display: flex; gap: 8px; }
+.pomo-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--track); transition: background 400ms ease, transform 500ms var(--spring); }
+.pomo-dots span.on { background: var(--accent); transform: scale(1.2); }
+.row-inline.center { justify-content: center; }
+.cfg { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+
+/* ---- stats heatmap: 7 rows (Mon..Sun), one column per week ---- */
+.heatmap { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; max-width: 760px; }
+.heatmap span {
+  aspect-ratio: 1; border-radius: 4px; min-width: 10px;
+  background: color-mix(in srgb, var(--accent) calc(var(--lvl, 0) * 100%), var(--panel-strong));
+  transition: transform 300ms var(--spring);
+}
+.heatmap span:hover { transform: scale(1.35); }
+.heatmap span.blank { background: transparent; }
+
+/* ---- student ---- */
+.day-group { margin-top: 10px; }
+.day-name { font-size: 13px; font-weight: 800; color: var(--accent-text); margin: 4px 2px; }
+.countdown-chip { font-size: 12px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); }
+
+/* ---- Settings: module switches ---- */
+.module-toggles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.module-toggle {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-sm);
+  background: var(--panel); font-weight: 800; font-size: 13px; cursor: pointer;
+}

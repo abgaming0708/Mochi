@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>Mochi</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/vinyl.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/features.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/focus.css">
+  <link rel="stylesheet" href="css/tools.css">
+  <link rel="stylesheet" href="css/cyber.css">
+  <link rel="stylesheet" href="css/ai.css">
+  <link rel="stylesheet" href="css/mascot.css">
+  <link rel="stylesheet" href="css/ambient.css">
+  <link rel="stylesheet" href="css/world.css">
+  <link rel="stylesheet" href="css/stage.css">
+  <link rel="stylesheet" href="css/welcome.css">
+</head>
+<body data-page="home">
+  <!-- The living world behind everything (world.js). The plain background below is only for PCs without a graphics chip. -->
+  <canvas id="world" aria-hidden="true"></canvas>
+  <!-- Background: album-art wash and two glows (ambient.css / ambient.js) -->
+  <div class="ambient" aria-hidden="true"><canvas width="160" height="100"></canvas><i class="glow a"></i><i class="glow b"></i></div>
+  <div class="app">
+    <!-- ================= Top bar (drag to move the window) ================= -->
+    <header class="topbar">
+      <div class="brand pywebview-drag-region"><span class="brand-dot"></span>mochi</div>
+      <div class="drag-fill pywebview-drag-region"></div>
+      <button class="icon-btn small" id="btn-island" title="Dynamic Island on / off"><i data-icon="picture-in-picture-2" data-size="16"></i></button>
+      <button class="icon-btn small" id="btn-full" title="Fullscreen (F11)"><i data-icon="expand" data-size="15"></i></button>
+      <button class="icon-btn small" id="btn-min" title="Minimise"><i data-icon="minus" data-size="16"></i></button>
+      <button class="icon-btn small" id="btn-max" title="Maximise (double-click the top bar)"><i data-icon="square" data-size="14"></i></button>
+      <button class="icon-btn small close" id="btn-close" title="Hide to tray"><i data-icon="x" data-size="16"></i></button>
+    </header>
+
+    <!-- ================= Sidebar ================= -->
+    <nav class="sidebar">
+      <div class="nav-indicator"></div>
+      <button class="nav-btn active" data-page="home" title="Home"><i data-icon="house"></i></button>
+      <button class="nav-btn" data-page="music" title="Music"><i data-icon="music"></i></button>
+      <button class="nav-btn" data-page="focus" title="Focus"><i data-icon="timer"></i></button>
+      <button class="nav-btn" data-page="tools" title="Tools"><i data-icon="wrench"></i></button>
+      <button class="nav-btn" data-page="cyber" title="Cyber"><i data-icon="shield"></i></button>
+      <button class="nav-btn" data-page="ai" title="AI"><i data-icon="bot"></i></button>
+      <div class="nav-spacer"></div>
+      <div class="battery-badge" id="battery-badge" hidden></div>
+      <button class="nav-btn" data-page="settings" title="Settings"><i data-icon="settings"></i></button>
+    </nav>
+
+    <main class="pages">
+      <!-- ================= HOME ================= -->
+      <section class="page active" id="page-home">
+        <!-- The sky: today's arc of the sun (or moon) with the prayers on it, and the clock underneath -->
+        <svg id="arc" aria-hidden="true"></svg>
+        <div id="stops"></div>
+        <div class="dial">
+          <div class="greeting" id="greeting">Hello!</div>
+          <div class="clock" id="clock">--:--</div>
+          <div class="under"><span id="date"></span><i></i><span class="weather" id="weather"><span id="weather-icon"></span><b id="weather-temp">--°</b> <span id="weather-label">Loading…</span></span></div>
+        </div>
+
+        <div class="shelf">
+          <div class="card glass mini-player idle" data-module="media" id="mini-player" data-perch="0.56">
+            <div class="vinyl mini" id="mini-vinyl" style="--size: 76px">
+              <div class="spin"><div class="label"><div class="face"></div><img alt=""></div><div class="hole"></div></div>
+              <div class="shine"></div>
+            </div>
+            <div class="mini-info">
+              <div class="mini-title" id="mini-title">Nothing playing</div>
+              <div class="muted mini-artist" id="mini-artist">Play something on Spotify or YouTube</div>
+            </div>
+            <button class="icon-btn" id="mini-play" title="Play / pause"><i data-icon="play" data-size="20"></i></button>
+            <div class="module-error"><i data-icon="triangle-alert" data-size="14"></i><span></span></div>
+          </div>
+          <div class="card glass home-student" id="home-student" data-module="student" hidden></div>
+          <div class="card glass prayer-card" data-module="prayer">
+            <div class="next-prayer"><b id="next-name">—</b><span id="countdown">Loading…</span><span class="offline-tag" id="prayer-offline">offline</span></div>
+            <div class="prayer-list" id="prayer-list"></div>
+            <div class="module-error"><i data-icon="triangle-alert" data-size="14"></i><span></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= MUSIC ================= -->
+      <section class="page" id="page-music">
+        <div class="music idle" id="music" data-module="media">
+          <div class="turntable" data-perch="0.5">
+            <canvas id="rhythm" aria-hidden="true"></canvas>
+            <div class="disc-slot" id="disc-slot">
+              <div class="vinyl" id="main-vinyl">
+                <div class="spin"><div class="label"><div class="face"></div><img alt=""></div><div class="hole"></div></div>
+                <div class="shine"></div>
+              </div>
+            </div>
+            <button class="stage-btn" id="btn-stage" title="Mochi's concert: big lyrics, lights and your record (double-click the record)" hidden><i data-icon="sparkles" data-size="15"></i>Stage</button>
+            <div class="tonearm"><div class="pivot"></div><div class="arm"></div><div class="head"></div></div>
+          </div>
+
+          <div class="side">
+          <div class="track glass">
+            <div class="track-top">
+            <span class="badge" id="source-badge" data-kind="none">—</span>
+            <div class="sources" id="sources">
+              <button class="pill-btn" data-source="spotify" title="Opens Spotify if needed and plays"><i data-icon="play" data-size="14"></i>Spotify</button>
+              <button class="pill-btn" data-source="youtube" title="Opens YouTube Music if needed and plays"><i data-icon="play" data-size="14"></i>YouTube</button>
+            </div>
+            </div>
+            <div class="title" id="track-title">Nothing playing</div>
+            <div class="artist muted" id="track-artist">Press play and I'll open it for you ♪</div>
+            <div class="seek">
+              <input type="range" id="seek" min="0" max="100" step="0.1" value="0" disabled>
+              <div class="times muted"><span id="time-pos">0:00</span><span id="time-dur">0:00</span></div>
+            </div>
+
+            <div class="controls">
+              <button class="icon-btn" id="btn-prev" title="Previous (Ctrl+Alt+←)"><i data-icon="skip-back" data-size="22"></i></button>
+              <button class="icon-btn big" id="btn-play" title="Play/Pause (Ctrl+Alt+Space)"><i data-icon="play" data-size="28"></i></button>
+              <button class="icon-btn" id="btn-next" title="Next (Ctrl+Alt+→)"><i data-icon="skip-forward" data-size="22"></i></button>
+            </div>
+
+            <div class="volume">
+              <i data-icon="volume-2" data-size="18" id="vol-icon"></i>
+              <input type="range" id="volume" min="0" max="100" step="1" value="0" disabled>
+            </div>
+            <div class="module-error"><i data-icon="triangle-alert" data-size="14"></i><span></span></div>
+          </div>
+
+          <!-- Lyrics (synced lines from LRCLIB; click a line to jump there) -->
+          <div class="lyrics glass" id="lyrics" data-module="lyrics" data-status="idle">
+            <div class="lyrics-head">
+              <i data-icon="mic-vocal" data-size="15"></i><span>Lyrics</span>
+              <span class="lyrics-tag" id="lyrics-tag"></span>
+              <button class="icon-btn small" id="btn-lyrics-toggle" title="Hide lyrics"><i data-icon="chevron-down" data-size="16"></i></button>
+            </div>
+            <div class="lyrics-view" id="lyrics-view">
+              <div class="lyrics-lines" id="lyrics-lines"></div>
+              <div class="lyrics-msg" id="lyrics-msg">Lyrics will appear here when music plays ♪</div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= COMING SOON pages ================= -->
+      <section class="page" id="page-focus"></section>
+      <section class="page" id="page-tools"></section>
+      <section class="page" id="page-cyber"></section>
+      <section class="page" id="page-ai"></section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section class="page" id="page-settings">
+        <header class="page-head"><div class="page-title"><h1>Settings</h1><p>Make Mochi yours</p></div></header>
+        <div class="settings glass" data-perch="0.72">
+          <label class="row"><span>Your name<small>Used in the greeting</small></span>
+            <input class="text" id="set-name" maxlength="24"></label>
+          <div class="row"><span>Your place<small id="place-hint">For prayer times and weather</small></span>
+            <button class="pill-btn" id="set-place"><i data-icon="map-pin" data-size="15"></i>Change</button></div>
+          <div class="row"><span>Theme<small>Dark is cosy, light is fresh</small></span>
+            <div class="segmented" id="set-theme"><button data-value="dark"><i data-icon="moon" data-size="15"></i>Dark</button><button data-value="light"><i data-icon="sun" data-size="15"></i>Light</button></div></div>
+          <label class="row"><span>Launch at startup<small id="startup-hint">Starts quietly after you sign in</small></span>
+            <input type="checkbox" class="toggle" id="set-startup"></label>
+          <div class="row"><span>At startup show<small>What appears after sign-in</small></span>
+            <div class="segmented" id="set-startup-mode"><button data-value="island">Island</button><button data-value="tray">Tray only</button></div></div>
+          <label class="row"><span>Show Mochi the mascot<small>The little blob that dances, sleeps and cheers</small></span>
+            <input type="checkbox" class="toggle" id="set-mascot"></label>
+          <label class="row"><span>Bedtime nudges<small>After 1 AM the mascot yawns and suggests sleep</small></span>
+            <input type="checkbox" class="toggle" id="set-bedtime"></label>
+          <label class="row"><span>Move with the music<small>A glow in the cover's colours follows the sound your PC plays. Nothing is recorded or sent.</small></span>
+            <input type="checkbox" class="toggle" id="set-rhythm"></label>
+          <label class="row"><span>Fetch lyrics online<small>Sends the song title and artist to lrclib.net</small></span>
+            <input type="checkbox" class="toggle" id="set-lyrics"></label>
+          <label class="row"><span>Watch for new Wi-Fi devices<small>Scans your own network every 15 minutes</small></span>
+            <input type="checkbox" class="toggle" id="set-lanscan"></label>
+          <label class="row"><span>Do not disturb<small>Silences Mochi's own toasts and chimes (alarms still ring)</small></span>
+            <input type="checkbox" class="toggle" id="set-dnd"></label>
+          <h3>Music</h3>
+          <div class="row"><span>Play button opens<small>When nothing is playing yet</small></span>
+            <div class="segmented" id="player-default"><button data-value="spotify">Spotify</button><button data-value="youtube">YouTube</button></div></div>
+          <label class="row"><span>Keep the player out of the way<small>Minimises its window once the music plays</small></span>
+            <input type="checkbox" class="toggle" id="player-tidy"></label>
+          <label class="row column"><span>What YouTube plays<small>Paste a song or playlist link. Empty = your own "My Supermix"</small></span>
+            <input class="field" id="player-url" type="url" spellcheck="false" placeholder="https://music.youtube.com/playlist?list=…"></label>
+          <h3>Talk to Mochi</h3>
+          <div class="row"><span>Tap <span id="talk-hotkey"></span> and speak<small>"Play music", "25 minute timer", "what's my next class?", or any question. It listens until you stop talking (or hold the keys while you talk). The microphone is off the rest of the time, and the recording never leaves this PC. <span id="talk-privacy"></span></small></span>
+            <button class="pill-btn" id="voice-try"><i data-icon="mic" data-size="15"></i>Try it</button></div>
+          <label class="row"><span>Read answers aloud<small>Off = answers only appear on the island</small></span>
+            <input type="checkbox" class="toggle" id="voice-speak"></label>
+          <div class="row"><span>Voice</span><span class="voice-pick"><select class="field" id="voice-name"></select>
+            <button class="pill-btn" id="voice-test"><i data-icon="volume-2" data-size="15"></i>Listen</button></span></div>
+          <h3>Gemini (optional)</h3>
+          <label class="row"><span>Use Google Gemini<small id="gemini-state"></small></span>
+            <input type="checkbox" class="toggle" id="gemini-on"></label>
+          <div class="row column" id="gemini-key-row"><span>Gemini key<small>Make a free one in <button class="link" id="gemini-get">Google AI Studio</button> (18+), copy it, then press Paste here. Windows keeps it encrypted, and Mochi never shows it again</small></span>
+            <span class="voice-pick"><input class="field" id="gemini-key" type="password" autocomplete="off" spellcheck="false" placeholder="or type it / press Ctrl+V">
+            <button class="pill-btn" id="gemini-save"><i data-icon="check" data-size="15"></i>Save</button>
+            <button class="btn primary" id="gemini-paste"><i data-icon="clipboard" data-size="15"></i>Paste and turn on</button></span></div>
+          <div class="row" id="gemini-saved-row"><span>Gemini key<small>Saved in Windows Credential Manager</small></span>
+            <button class="pill-btn" id="gemini-forget"><i data-icon="trash-2" data-size="15"></i>Remove key</button></div>
+          <label class="row"><span>Model<small>Each model has its own free limit</small></span>
+            <select class="field" id="gemini-model"></select></label>
+          <label class="row"><span>Let Gemini see my classes, deadlines and to-dos<small>Off = Mochi answers those on this PC and Gemini never sees them</small></span>
+            <input type="checkbox" class="toggle" id="gemini-private"></label>
+          <div class="muted-note">Gemini gets the text of what you say or type, never your voice. On Google's free plan that text can be used to improve their products and read by reviewers, so don't tell it secrets. Mochi holds back text that looks like a password or card number, but can't catch everything.</div>
+          <h3 id="island-settings">Island</h3>
+          <label class="row"><span>Dynamic Island<small>The black capsule at the top of your screen</small></span>
+            <input type="checkbox" class="toggle" data-island="enabled"></label>
+          <label class="row"><span>Monitor<small>Where the island lives</small></span>
+            <select class="field" id="island-monitor"></select></label>
+          <label class="row"><span>Fade when idle<small>Disappears after 5 seconds with nothing to show</small></span>
+            <input type="checkbox" class="toggle" data-island="fade_idle"></label>
+          <label class="row"><span>Bubble split<small>Music and a timer together: the timer gets its own little island</small></span>
+            <input type="checkbox" class="toggle" data-island="bubble"></label>
+          <div class="row"><span>Animation speed</span>
+            <div class="segmented" id="island-speed"><button data-value="normal">Normal</button><button data-value="fast">Fast</button></div></div>
+          <div class="row column"><span>Alerts on the island<small>Switched off = a normal Windows notification instead (track changes: not shown)</small></span>
+            <div class="module-toggles" id="island-alerts"></div></div>
+          <div class="row"><span>Position<small>Drag the island left or right along the top edge</small></span>
+            <button class="pill-btn" id="island-reset"><i data-icon="undo-2" data-size="15"></i>Back to centre</button></div>
+          <div class="row"><span>Logs<small id="logs-path"></small></span>
+            <button class="pill-btn" id="btn-logs"><i data-icon="folder-open" data-size="15"></i>Open logs folder</button></div>
+          <div class="row column"><span>Hotkeys</span>
+            <div class="hotkeys muted">
+              <div><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> play / pause</div>
+              <div><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>→</kbd> / <kbd>←</kbd> next / previous</div>
+              <div><span id="island-hotkey"></span> island on / off</div>
+            </div>
+            <div class="warnings" id="hotkey-warnings"></div>
+          </div>
+          <div class="row column"><span>Features<small>Switched-off features stop completely and use no CPU</small></span>
+            <div class="module-toggles" id="module-toggles"></div></div>
+          <div class="row column"><span>Health</span><div class="modules" id="module-list"></div></div>
+          <div class="row"><span>Quit Mochi<small>Closing the window only hides it in the tray</small></span>
+            <button class="pill-btn danger" id="btn-quit"><i data-icon="power" data-size="15"></i>Quit</button></div>
+          <div class="made-by">Made by Abdullah</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/bridge.js"></script>
+  <script src="js/spring.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/world-shader.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/vinyl.js"></script>
+  <script src="js/rhythm.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/lyrics.js"></script>
+  <script src="js/ambient.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/place.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/student.js"></script>
+  <script src="js/focus.js"></script>
+  <script src="js/tools.js"></script>
+  <script src="js/cyber.js"></script>
+  <script src="js/md.js"></script>
+  <script src="js/mascot.js"></script>
+  <script src="js/jelly-shader.js"></script>
+  <script src="js/jelly.js"></script>
+  <script src="js/stage-shader.js"></script>
+  <script src="js/stage.js"></script>
+  <script src="js/welcome.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

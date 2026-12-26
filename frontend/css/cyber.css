@@ -1,0 +1,49 @@
+/* cyber.css - Cyber tab: connections table, devices, passwords, hashes, USB. */
+
+.table-wrap { max-height: calc(100vh - 226px - var(--head, 40px)); overflow: auto; margin-top: 4px; border-radius: var(--radius-sm); }
+table.conn { width: 100%; border-collapse: collapse; font-size: 12.5px; font-weight: 700; }
+table.conn th { position: sticky; top: 0; background: var(--bg-2); text-align: left; padding: 7px 8px; color: var(--muted);
+  font-size: 12px; z-index: 1; }
+table.conn td { padding: 6px 8px; border-top: 1px solid var(--border); white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+table.conn td.proc-name { color: var(--text); font-weight: 800; }
+table.conn tr.fresh td { animation: fresh 6s ease-out; }
+@keyframes fresh { 0%, 40% { background: var(--accent-soft); } 100% { background: transparent; } }
+.state { padding: 2px 8px; border-radius: 999px; font-size: 11px; background: var(--panel-strong); }
+.state.ok { background: rgba(126, 226, 168, 0.18); color: #9ff0bf; }
+[data-theme="light"] .state.ok { color: #2a8a52; }
+
+.item.device .main { display: flex; flex-direction: column; gap: 2px; }
+.field.nick { background: transparent; border-color: transparent; padding: 2px 4px; font-weight: 900; font-size: 14px; }
+.field.nick:hover, .field.nick:focus { border-color: var(--border); background: var(--panel); }
+.field.nick::placeholder { color: var(--text); opacity: 0.9; }
+.item.device.unknown { border-color: rgba(255, 190, 90, 0.6); }
+.item.device.offline { opacity: 0.55; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--panel-strong); flex: none; }
+.dot.on { background: #7ee2a8; box-shadow: 0 0 8px #7ee2a8; }
+
+.pw-card { max-width: 720px; }
+.segmented.inline { display: inline-flex; margin-bottom: 12px; }
+.pw-out {
+  font: 800 clamp(18px, 2vw, 26px) "Cascadia Mono", Consolas, monospace; padding: 16px; border-radius: var(--radius);
+  background: var(--panel-strong); word-break: break-all; user-select: all; letter-spacing: 0.5px;
+}
+.meter { height: 8px; border-radius: 999px; background: var(--panel-strong); margin-top: 10px; overflow: hidden; }
+.meter span { display: block; height: 100%; border-radius: 999px; transition: width 600ms var(--spring), background 400ms ease; background: #ff7a8a; }
+.meter span[data-s="okay"] { background: #ffd36b; }
+.meter span[data-s="strong"] { background: #8fe3b0; }
+.meter span[data-s="very strong"] { background: var(--accent); }
+.slider-row.pw { grid-template-columns: 70px 1fr 40px; }
+
+.dropzone {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px; border-radius: var(--radius-lg);
+  border: 2px dashed var(--border); cursor: pointer; color: var(--accent-text); transition: border-color 300ms ease, transform 400ms var(--spring);
+}
+.dropzone:hover { border-color: var(--accent); transform: scale(1.01); }
+.dropzone b { color: var(--text); font-size: 16px; }
+.hash-row { display: grid; grid-template-columns: 70px 1fr 32px; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.hash-row code { font: 700 12.5px "Cascadia Mono", Consolas, monospace; word-break: break-all; user-select: all; }
+.progress { height: 10px; border-radius: 999px; background: var(--panel-strong); overflow: hidden; margin: 6px 0 10px; }
+.progress span { display: block; height: 100%; background: var(--accent); transition: width 250ms linear; }
+.match { margin-top: 8px; font-weight: 900; }
+.match.ok { color: #8fe3b0; }
+.match.bad { color: #ff7a8a; }

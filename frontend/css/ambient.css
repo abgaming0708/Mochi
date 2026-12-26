@@ -1,0 +1,81 @@
+/* ambient.css - the living background, light that follows the mouse, page entrances,
+   sliding tabs, tooltips. Rule for everything here: it moves when something CHANGES
+   (page, song, theme, mouse) and is completely still otherwise, so idle CPU stays ~0. */
+
+/* ---------- background: album-art wash + two soft glows ---------- */
+.ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
+.ambient canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; transition: opacity 900ms ease;
+}
+.ambient.art canvas { opacity: var(--wash-quiet); }
+body[data-page="music"] .ambient.art canvas { opacity: var(--wash-music); }
+.ambient .glow {
+  position: absolute; width: 90vmax; height: 90vmax; left: -45vmax; top: -45vmax; border-radius: 50%;
+  transition: transform 1400ms var(--smooth);
+}
+.ambient .glow.a { background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) var(--glow-a), transparent), transparent); }
+.ambient .glow.b { background: radial-gradient(closest-side, color-mix(in srgb, var(--accent-2) var(--glow-b), transparent), transparent); }
+/* each page has its own light, so changing page feels like moving through a room */
+.ambient .glow.a { transform: translate(96vw, 2vh); }
+.ambient .glow.b { transform: translate(8vw, 104vh); }
+body[data-page="music"] .glow.a { transform: translate(30vw, 48vh); }
+body[data-page="music"] .glow.b { transform: translate(100vw, 100vh); }
+body[data-page="focus"] .glow.a { transform: translate(60vw, -6vh); }
+body[data-page="focus"] .glow.b { transform: translate(100vw, 92vh); }
+body[data-page="tools"] .glow.a { transform: translate(18vw, 6vh); }
+body[data-page="tools"] .glow.b { transform: translate(84vw, 104vh); }
+body[data-page="cyber"] .glow.a { transform: translate(100vw, 70vh); }
+body[data-page="cyber"] .glow.b { transform: translate(26vw, 0vh); }
+body[data-page="ai"] .glow.a { transform: translate(66vw, 100vh); }
+body[data-page="ai"] .glow.b { transform: translate(8vw, 14vh); }
+body[data-page="settings"] .glow.a { transform: translate(4vw, 96vh); }
+body[data-page="settings"] .glow.b { transform: translate(98vw, 6vh); }
+
+/* ---------- light that follows the mouse over a card (position set by ambient.js) ---------- */
+.card.glass, .track.glass, .lyrics.glass { position: relative; }
+.card.glass::after, .track.glass::after, .lyrics.glass::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), var(--sheen), transparent 70%);
+  transition: opacity 350ms ease;
+}
+.card.glass.lit::after, .track.glass.lit::after, .lyrics.glass.lit::after { opacity: 1; }
+
+/* ---------- page entrance: cards rise in one after another (class lives < 1 s) ---------- */
+.page.entering .glass, .page.entering .subtabs, .page.entering .turntable, .page.entering .quick-tile {
+  animation: rise 620ms var(--smooth) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+@keyframes rise { from { opacity: 0; transform: translateY(calc(var(--dir, 1) * 22px)) scale(0.98); } }
+
+/* ---------- theme switch: the new theme opens as a circle from where you clicked ---------- */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: reveal 650ms var(--smooth); }
+@keyframes reveal { from { clip-path: circle(0 at var(--rx, 50%) var(--ry, 50%)); } to { clip-path: circle(150vmax at var(--rx, 50%) var(--ry, 50%)); } }
+
+/* ---------- tabs: one pill that slides to the chosen tab ---------- */
+@supports (anchor-scope: --tab) {
+  .subtabs, .segmented { position: relative; anchor-scope: --tab; }
+  .subtabs button.on, .segmented button.on { anchor-name: --tab; background: none; }
+  .subtabs button, .segmented button { position: relative; z-index: 1; }
+  .subtabs:has(> .on)::before, .segmented:has(> .on)::before {
+    content: ""; position: absolute; position-anchor: --tab; border-radius: 999px; background: var(--accent);
+    left: anchor(left); right: anchor(right); top: anchor(top); bottom: anchor(bottom);
+    transition: left 420ms var(--smooth), right 420ms var(--smooth);
+  }
+}
+
+/* ---------- tooltips in Mochi's own style (they replace the white Windows ones) ---------- */
+#tip {
+  position: fixed; left: 0; top: 0; z-index: 90; max-width: 260px; padding: 6px 11px; border-radius: 10px;
+  font-size: 12px; font-weight: 700; line-height: 1.35; pointer-events: none;
+  color: var(--bg); background: var(--text); box-shadow: var(--shadow);
+  opacity: 0; transition: opacity 140ms ease;
+}
+#tip.show { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient .glow, .ambient canvas { transition: none; }
+  .page.entering .glass, .page.entering .subtabs, .page.entering .turntable, .page.entering .quick-tile { animation: none; }
+  .page { transition: opacity 120ms ease !important; transform: none !important; }
+}

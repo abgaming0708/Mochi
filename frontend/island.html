@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>Mochi Island</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/vinyl.css">
+  <link rel="stylesheet" href="css/island.css">
+</head>
+<body>
+  <!-- The gooey effect: blur both blobs, then make the blurred edge sharp again. Where two
+       blurred edges overlap, a liquid "neck" appears between them. Used only during a split. -->
+  <svg width="0" height="0" aria-hidden="true"><defs>
+    <filter id="goo" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5"/>
+      <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9.5"/>
+    </filter>
+  </defs></svg>
+
+  <div class="stage" id="stage">
+    <!-- the light around the island while Mochi listens or thinks -->
+    <div class="aura" id="aura"></div>
+    <!-- 1. the black shapes, 2. the content on top (never inside the filter, so text stays sharp) -->
+    <div class="blobs" id="blobs"><div class="blob" id="blob"></div><div class="blob" id="bubble-blob"></div></div>
+
+    <div class="skin" id="skin">
+      <div class="view" data-view="idle"><span class="eyes"><i></i><i></i></span></div>
+
+      <div class="view compact" data-view="peek">
+        <span id="peek-clock" class="num"></span><span class="spacer"></span><span class="dim" id="peek-note" hidden></span><button class="peek-play" id="peek-play"><i></i>Play music</button>
+      </div>
+
+      <div class="view compact" data-view="music">
+        <div class="vinyl" id="disc-small" style="--size: 24px"><div class="spin"><div class="label"><div class="face"></div><img alt=""></div></div><div class="shine"></div></div>
+        <span class="spacer"></span>
+        <span class="chip" id="music-chip" hidden></span>
+        <span class="wave"><b><i></i></b><b><i></i></b><b><i></i></b><b><i></i></b><b><i></i></b></span>
+      </div>
+
+      <div class="view compact" data-view="activity">
+        <span class="act-icon" data-act="icon"></span><span class="spacer"></span><span class="num" data-act="time"></span>
+      </div>
+
+      <div class="view" data-view="volume"><i class="glyph" id="vol-glyph"></i><span class="meter"><i id="vol-fill"></i></span><span class="num" id="vol-num"></span></div>
+
+      <div class="view" data-view="expanded">
+        <div class="now">
+          <button class="disc-btn" id="open-music" title="Open Mochi">
+            <span class="disc-shine"></span>
+            <div class="vinyl" id="disc-big" style="--size: 68px"><div class="spin"><div class="label"><div class="face"></div><img alt=""></div></div><div class="shine"></div></div>
+          </button>
+          <div class="meta">
+            <div class="title" id="title"></div>
+            <div class="dim" id="artist"></div>
+            <div class="tags"><span class="badge" id="source"></span><span class="chip" id="big-chip" hidden></span></div>
+          </div>
+          <span class="wave"><b><i></i></b><b><i></i></b><b><i></i></b><b><i></i></b><b><i></i></b></span>
+        </div>
+        <div class="seek"><span class="num dim" id="pos">0:00</span><input type="range" id="seek" min="0" max="1" step="0.5" value="0" aria-label="Seek"><span class="num dim" id="dur">0:00</span></div>
+        <div class="keys">
+          <span class="side"></span>
+          <button class="key" id="prev" title="Previous"></button>
+          <button class="key play" id="play" title="Play / pause"></button>
+          <button class="key" id="next" title="Next"></button>
+          <label class="side vol"><i class="glyph" id="vol-icon"></i><input type="range" id="volume" min="0" max="100" value="0" aria-label="Volume" disabled></label>
+        </div>
+      </div>
+
+      <div class="view" data-view="activity_expanded">
+        <span class="act-icon big" data-act="icon"></span>
+        <div class="meta"><div class="dim" data-act="label"></div><div class="num huge" data-act="time"></div></div>
+        <span class="dim hint">Click to open</span>
+      </div>
+
+      <div class="view" data-view="alert">
+        <div class="vinyl" id="disc-alert" style="--size: 34px"><div class="spin"><div class="label"><div class="face"></div><img alt=""></div></div><div class="shine"></div></div>
+        <span class="act-icon big" id="alert-icon"></span>
+        <div class="meta"><div class="title" id="alert-title"></div><div class="dim" id="alert-body"></div></div>
+        <span class="dismiss" id="alert-dismiss">Stop</span>
+      </div>
+
+      <!-- Talk to Mochi: listening -> thinking -> answer (or a question with Yes / No).
+           Music keeps its place: the little record (#tune) stays in the island next to him. -->
+      <div class="tune" id="tune"><div class="vinyl" id="disc-voice" style="--size: 24px"><div class="spin"><div class="label"><div class="face"></div><img alt=""></div></div></div></div>
+      <div class="view compact" data-view="listening">
+        <span class="mic"><i data-icon="mic" data-size="15"></i></span><span>Listening…</span><span class="spacer"></span>
+        <span class="levels" id="levels"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="view compact" data-view="thinking">
+        <span class="mochi-face"><b><i></i><i></i></b></span><span class="heard" id="heard"></span><span class="dots"><i></i><i></i><i></i></span>
+      </div>
+      <div class="view" data-view="answer">
+        <span class="mochi-face big"><b><i></i><i></i></b></span><div class="said" id="said"></div>
+        <div class="yesno" id="yesno" hidden><button id="say-yes">Yes</button><button id="say-no">No</button></div>
+      </div>
+
+      <div class="view" data-view="menu">
+        <button data-item="talk"><i data-icon="mic" data-size="15"></i>Talk to Mochi</button>
+        <button data-item="open_main"><i data-icon="house" data-size="15"></i>Open Mochi</button>
+        <button data-item="snooze"><i data-icon="clock" data-size="15"></i>Hide for 1 hour</button>
+        <button data-item="open_settings"><i data-icon="settings" data-size="15"></i>Settings</button>
+      </div>
+    </div>
+
+    <div class="skin bubble" id="bubble"><span class="act-icon" id="bubble-icon"></span></div>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/bridge.js"></script>
+  <script src="js/vinyl.js"></script>
+  <script src="js/spring.js"></script>
+  <script src="js/island.js"></script>
+</body>
+</html>
